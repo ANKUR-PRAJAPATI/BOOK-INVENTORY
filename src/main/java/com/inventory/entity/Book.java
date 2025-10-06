@@ -1,5 +1,8 @@
 package com.inventory.entity;
 
+import com.inventory.entity.User;
+import com.inventory.entity.BorrowingRecord;
+import com.inventory.entity.Reservation;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -208,6 +211,41 @@ public class Book {
 
     public boolean isOutOfStock() {
         return getAvailableQuantity() == 0;
+    }
+
+    public boolean hasActiveReservations() {
+        return reservations.stream().anyMatch(Reservation::isActive);
+    }
+
+    public long getActiveReservationCount() {
+        return reservations.stream()
+                .filter(Reservation::isActive)
+                .count();
+    }
+
+    public boolean isReserved() {
+        return getActiveReservationCount() > 0;
+    }
+
+    public boolean canBeReserved() {
+        return isOutOfStock() && !hasActiveReservations();
+    }
+
+    public boolean hasReservationsByUser(User user) {
+        return reservations.stream()
+                .anyMatch(r -> r.getUser().getId().equals(user.getId()) && r.isActive());
+    }
+
+    public Integer getNextReservationPriority() {
+        if (reservations.isEmpty()) {
+            return 1;
+        }
+
+        return reservations.stream()
+                .filter(Reservation::isActive)
+                .mapToInt(Reservation::getPriority)
+                .min()
+                .orElse(1);
     }
 
     @Override

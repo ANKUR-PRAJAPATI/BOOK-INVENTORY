@@ -14,3 +14,10 @@ INSERT INTO books (title, author, isbn, publisher, publication_year, genre, quan
 ('The Inheritance of Loss', 'Kiran Desai', '978-81-7223-468-3', 'Atlantic Monthly Press', 2006, 'Fiction', 11, 15.99, 'Booker Prize-winning novel about identity and belonging', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('Malgudi Days', 'R.K. Narayan', '978-81-7223-468-4', 'Indian Thought Publications', 1943, 'Short Stories', 24, 12.99, 'Collection of short stories set in the fictional town of Malgudi', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 ('Kane and Abel', 'Jeffrey Archer', '978-81-7223-468-5', 'Hodder & Stoughton', 1979, 'Fiction', 17, 14.99, 'A tale of ambition and rivalry spanning decades', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- Insert sample users
+INSERT INTO users (username, email, password, first_name, last_name, role, is_active, created_at, updated_at) VALUES
+('admin', 'admin@library.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 'System', 'Administrator', 'ADMIN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('staff1', 'staff1@library.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 'Library', 'Staff', 'STAFF', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('user1', 'user1@library.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 'John', 'Doe', 'VIEWER', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('user2', 'user2@library.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 'Jane', 'Smith', 'VIEWER', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

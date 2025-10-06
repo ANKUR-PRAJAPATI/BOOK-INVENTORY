@@ -3,12 +3,17 @@ package com.inventory.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
@@ -43,19 +48,26 @@ public class User {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
+    @NotNull(message = "Role is required")
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false)
+    @Column(nullable = false)
     private UserRole role;
+
+    @Size(max = 20, message = "Phone number must not exceed 20 characters")
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
+    @Size(max = 255, message = "Address must not exceed 255 characters")
+    private String address;
 
     @Column(name = "is_active")
     private Boolean isActive = true;
 
-    @Column(name = "phone_number")
-    @Size(max = 20, message = "Phone number must not exceed 20 characters")
-    private String phoneNumber;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Set<BorrowingRecord> borrowingRecords = new HashSet<>();
 
-    @Column(name = "address", columnDefinition = "TEXT")
-    private String address;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Set<Reservation> reservations = new HashSet<>();
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -65,19 +77,8 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<BorrowingRecord> borrowingRecords = new HashSet<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Reservation> reservations = new HashSet<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<AuditLog> auditLogs = new HashSet<>();
-
     public enum UserRole {
-        ADMIN,      // Full access to all features
-        STAFF,      // Can manage books, users, borrowing
-        VIEWER      // Read-only access, can borrow books
+        ADMIN, STAFF, VIEWER
     }
 
     // Constructors
@@ -90,7 +91,6 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.role = role;
-        this.isActive = true;
     }
 
     // Getters and Setters
@@ -150,14 +150,6 @@ public class User {
         this.role = role;
     }
 
-    public Boolean getIsActive() {
-        return isActive;
-    }
-
-    public void setIsActive(Boolean isActive) {
-        this.isActive = isActive;
-    }
-
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -174,20 +166,12 @@ public class User {
         this.address = address;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public Boolean getIsActive() {
+        return isActive;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
     }
 
     public Set<BorrowingRecord> getBorrowingRecords() {
@@ -206,12 +190,20 @@ public class User {
         this.reservations = reservations;
     }
 
-    public Set<AuditLog> getAuditLogs() {
-        return auditLogs;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setAuditLogs(Set<AuditLog> auditLogs) {
-        this.auditLogs = auditLogs;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     // Helper methods
@@ -241,5 +233,34 @@ public class User {
 
     public boolean canBorrowBooks() {
         return role == UserRole.ADMIN || role == UserRole.STAFF || role == UserRole.VIEWER;
+    }
+
+    public boolean canViewReports() {
+        return role == UserRole.ADMIN || role == UserRole.STAFF;
+    }
+
+    public boolean canManageAuditLogs() {
+        return role == UserRole.ADMIN;
+    }
+
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return Set.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", email='" + email + '\'' +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", role=" + role +
+                ", phoneNumber='" + phoneNumber + '\'' +
+                ", address='" + address + '\'' +
+                ", isActive=" + isActive +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                '}';
     }
 }

@@ -4,134 +4,170 @@ import com.inventory.entity.Book;
 import com.inventory.repository.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class BookService {
-    
+
     @Autowired
     private BookRepository bookRepository;
-    
+
+    @Transactional(readOnly = true)
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
     }
-    
+
+    @Transactional(readOnly = true)
     public Optional<Book> getBookById(Long id) {
         return bookRepository.findById(id);
     }
-    
-    public Optional<Book> getBookByIsbn(String isbn) {
-        return bookRepository.findByIsbn(isbn);
+
+    @Transactional(readOnly = true)
+    public List<Book> searchBooks(String keyword) {
+        return bookRepository.searchBooksByKeyword(keyword);
     }
-    
-    public Book saveBook(Book book) {
+
+    @Transactional(readOnly = true)
+    public List<Book> searchBooksAdvanced(String title, String author, String genre,
+                                         String publisher, String isbn, Integer year,
+                                         Boolean inStock) {
+        return bookRepository.searchBooksAdvanced(title, author, genre, publisher, isbn, year, inStock);
+    }
+
+    public Book createBook(Book book) {
         return bookRepository.save(book);
     }
-    
+
     public Book updateBook(Long id, Book bookDetails) {
-        Optional<Book> optionalBook = bookRepository.findById(id);
-        if (optionalBook.isPresent()) {
-            Book book = optionalBook.get();
-            book.setTitle(bookDetails.getTitle());
-            book.setAuthor(bookDetails.getAuthor());
-            book.setIsbn(bookDetails.getIsbn());
-            book.setPublisher(bookDetails.getPublisher());
-            book.setPublicationYear(bookDetails.getPublicationYear());
-            book.setGenre(bookDetails.getGenre());
-            book.setQuantity(bookDetails.getQuantity());
-            book.setPrice(bookDetails.getPrice());
-            book.setDescription(bookDetails.getDescription());
-            return bookRepository.save(book);
-        }
-        return null;
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + id));
+
+        book.setTitle(bookDetails.getTitle());
+        book.setAuthor(bookDetails.getAuthor());
+        book.setIsbn(bookDetails.getIsbn());
+        book.setPublisher(bookDetails.getPublisher());
+        book.setPublicationYear(bookDetails.getPublicationYear());
+        book.setGenre(bookDetails.getGenre());
+        book.setQuantity(bookDetails.getQuantity());
+        book.setPrice(bookDetails.getPrice());
+        book.setDescription(bookDetails.getDescription());
+
+        return bookRepository.save(book);
     }
-    
-    public boolean deleteBook(Long id) {
-        if (bookRepository.existsById(id)) {
-            bookRepository.deleteById(id);
-            return true;
-        }
-        return false;
+
+    public void deleteBook(Long id) {
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + id));
+
+        bookRepository.delete(book);
     }
-    
-    public List<Book> searchBooksByAuthor(String author) {
-        return bookRepository.findByAuthorContainingIgnoreCase(author);
+
+    @Transactional(readOnly = true)
+    public long getTotalBookCount() {
+        return bookRepository.countTotalBooks();
     }
-    
-    public List<Book> searchBooksByTitle(String title) {
-        return bookRepository.findByTitleContainingIgnoreCase(title);
+
+    @Transactional(readOnly = true)
+    public long getAvailableBookCount() {
+        return bookRepository.countAvailableBooks();
     }
-    
-    public List<Book> searchBooksByGenre(String genre) {
-        return bookRepository.findByGenreContainingIgnoreCase(genre);
+
+    @Transactional(readOnly = true)
+    public long getLowStockBookCount(int threshold) {
+        return bookRepository.countLowStockBooks(threshold);
     }
-    
-    public List<Book> getBooksByAuthor(String author) {
-        return bookRepository.findByAuthorContainingIgnoreCase(author);
+
+    @Transactional(readOnly = true)
+    public long getOutOfStockBookCount() {
+        return bookRepository.countOutOfStockBooks();
     }
-    
-    public List<Book> getBooksByTitle(String title) {
-        return bookRepository.findByTitleContainingIgnoreCase(title);
+
+    @Transactional(readOnly = true)
+    public List<Book> getAvailableBooks() {
+        return bookRepository.findAvailableBooks();
     }
-    
+
+    @Transactional(readOnly = true)
+    public List<Book> getOutOfStockBooks() {
+        return bookRepository.findOutOfStockBooks();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Book> getBooksNeedingRestock(int threshold) {
+        return bookRepository.findBooksNeedingRestock(threshold);
+    }
+
+    @Transactional(readOnly = true)
     public List<Book> getBooksByGenre(String genre) {
         return bookRepository.findByGenreContainingIgnoreCase(genre);
     }
-    
-    public List<Book> getBooksByPublisher(String publisher) {
-        return bookRepository.findByPublisherContainingIgnoreCase(publisher);
+
+    @Transactional(readOnly = true)
+    public List<Book> getBooksByAuthor(String author) {
+        return bookRepository.findByAuthorContainingIgnoreCase(author);
     }
-    
-    public List<Book> getBooksByPublicationYear(int year) {
-        return bookRepository.findByPublicationYear(year);
+
+    @Transactional(readOnly = true)
+    public Book getBookByIsbn(String isbn) {
+        return bookRepository.findByIsbn(isbn);
     }
-    
-    public List<Book> getBooksInStock() {
-        return bookRepository.findBooksInStock();
+
+    public Book addStock(Long bookId, int quantity) {
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + bookId));
+
+        book.setQuantity(book.getQuantity() + quantity);
+        return bookRepository.save(book);
     }
-    
-    public List<Book> getBooksOutOfStock() {
-        return bookRepository.findBooksOutOfStock();
-    }
-    
-    public List<Book> getBooksWithLowStock(int threshold) {
-        return bookRepository.findBooksWithLowStock(threshold);
-    }
-    
-    public List<Book> searchBooks(String keyword) {
-        return bookRepository.searchBooks(keyword);
-    }
-    
-    public Book updateBookQuantity(Long id, Integer quantity) {
-        Optional<Book> optionalBook = bookRepository.findById(id);
-        if (optionalBook.isPresent()) {
-            Book book = optionalBook.get();
-            book.setQuantity(quantity);
-            return bookRepository.save(book);
+
+    public Book removeStock(Long bookId, int quantity) {
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + bookId));
+
+        int newQuantity = book.getQuantity() - quantity;
+        if (newQuantity < 0) {
+            throw new RuntimeException("Cannot remove more stock than available");
         }
-        return null;
+
+        book.setQuantity(newQuantity);
+        return bookRepository.save(book);
     }
-    
-    public Book addStock(Long id, Integer additionalQuantity) {
-        Optional<Book> optionalBook = bookRepository.findById(id);
-        if (optionalBook.isPresent()) {
-            Book book = optionalBook.get();
-            book.setQuantity(book.getQuantity() + additionalQuantity);
-            return bookRepository.save(book);
-        }
-        return null;
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getBooksByGenre() {
+        return bookRepository.getBooksByGenre();
     }
-    
-    public Book removeStock(Long id, Integer quantityToRemove) {
-        Optional<Book> optionalBook = bookRepository.findById(id);
-        if (optionalBook.isPresent()) {
-            Book book = optionalBook.get();
-            int newQuantity = Math.max(0, book.getQuantity() - quantityToRemove);
-            book.setQuantity(newQuantity);
-            return bookRepository.save(book);
-        }
-        return null;
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getBooksByPublicationYear() {
+        return bookRepository.getBooksByPublicationYear();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getBooksByStockStatus() {
+        return bookRepository.getBooksByStockStatus();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getHighDemandBooks() {
+        return bookRepository.findHighDemandBooks();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getLowCirculationBooks() {
+        return bookRepository.findLowCirculationBooks();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getGenrePerformance() {
+        return bookRepository.getGenrePerformance();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getStockLevelDistribution() {
+        return bookRepository.getStockLevelDistribution();
     }
 }

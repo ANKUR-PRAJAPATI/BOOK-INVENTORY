@@ -37,4 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = true AND u.role = :role")
     long countActiveUsersByRole(@Param("role") User.UserRole role);
+
+    @Query("SELECT u.role, COUNT(u) FROM User u WHERE u.isActive = true GROUP BY u.role ORDER BY COUNT(u) DESC")
+    List<Object[]> getUserDistributionByRole();
 }

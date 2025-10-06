@@ -100,4 +100,32 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("SELECT r FROM Reservation r WHERE r.book = :book AND r.status = 'ACTIVE' " +
            "ORDER BY r.priority ASC, r.reservationDate ASC")
     List<Reservation> findNextInQueueForBook(@Param("book") Book book);
+
+    @Query("SELECT DATE(r.reservationDate) as reservationDate, COUNT(r) FROM Reservation r " +
+           "WHERE r.reservationDate BETWEEN :startDate AND :endDate GROUP BY DATE(r.reservationDate) " +
+           "ORDER BY reservationDate ASC")
+    List<Object[]> getReservationTrends(@Param("startDate") LocalDateTime startDate,
+                                       @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT (COUNT(CASE WHEN r.status = 'FULFILLED' THEN 1 END) * 100.0) / COUNT(r) " +
+           "FROM Reservation r WHERE r.status IN ('FULFILLED', 'EXPIRED', 'CANCELLED')")
+    Double getFulfillmentRate();
+
+    @Query("SELECT AVG(DATEDIFF('DAY', r.reservationDate, r.fulfilledDate)) FROM Reservation r " +
+           "WHERE r.fulfilledDate IS NOT NULL AND r.status = 'FULFILLED'")
+    Double getAverageWaitingTime();
+
+    @Query("SELECT " +
+           "CASE " +
+           "WHEN DATEDIFF('DAY', r.reservationDate, r.expirationDate) <= 7 THEN '1-7 days' " +
+           "WHEN DATEDIFF('DAY', r.reservationDate, r.expirationDate) <= 14 THEN '8-14 days' " +
+           "ELSE '15+ days' END as durationCategory, " +
+           "COUNT(r) " +
+           "FROM Reservation r WHERE r.status = 'EXPIRED' " +
+           "GROUP BY " +
+           "CASE " +
+           "WHEN DATEDIFF('DAY', r.reservationDate, r.expirationDate) <= 7 THEN '1-7 days' " +
+           "WHEN DATEDIFF('DAY', r.reservationDate, r.expirationDate) <= 14 THEN '8-14 days' " +
+           "ELSE '15+ days' END")
+    List<Object[]> getExpiryAnalysis();
 }

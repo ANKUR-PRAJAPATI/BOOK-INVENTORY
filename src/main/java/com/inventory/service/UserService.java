@@ -178,4 +178,9 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         return userRepository.save(user);
     }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getUserDistributionByRole() {
+        return userRepository.getUserDistributionByRole();
+    }
 }

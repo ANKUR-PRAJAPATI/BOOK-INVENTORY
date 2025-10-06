@@ -39,4 +39,21 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     @Query("SELECT COUNT(al) FROM AuditLog al WHERE al.createdAt >= :since")
     long countLogsSince(@Param("since") LocalDateTime since);
+
+    @Query("SELECT DATE(al.createdAt) as activityDate, COUNT(al) FROM AuditLog al " +
+           "WHERE al.createdAt BETWEEN :startDate AND :endDate GROUP BY DATE(al.createdAt) " +
+           "ORDER BY activityDate ASC")
+    List<Object[]> getActivityTrends(@Param("startDate") LocalDateTime startDate,
+                                    @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT al.user, COUNT(al) as activityCount FROM AuditLog al " +
+           "WHERE al.createdAt BETWEEN :startDate AND :endDate " +
+           "GROUP BY al.user ORDER BY activityCount DESC")
+    List<Object[]> getMostActiveUsers(@Param("startDate") LocalDateTime startDate,
+                                     @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT al.action, COUNT(al) FROM AuditLog al " +
+           "WHERE (:action IS NULL OR al.action = :action) " +
+           "GROUP BY al.action ORDER BY COUNT(al) DESC")
+    List<Object[]> getActionDistribution(@Param("action") String action);
 }

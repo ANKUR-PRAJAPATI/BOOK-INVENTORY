@@ -81,4 +81,38 @@ public interface BorrowingRepository extends JpaRepository<BorrowingRecord, Long
            "WHERE br.status IN ('ACTIVE', 'RETURNED') " +
            "GROUP BY br.user ORDER BY borrowCount DESC")
     List<Object[]> findMostActiveBorrowers();
+
+    @Query("SELECT DATE(br.borrowDate) as borrowDate, COUNT(br) FROM BorrowingRecord br " +
+           "WHERE br.borrowDate BETWEEN :startDate AND :endDate GROUP BY DATE(br.borrowDate) " +
+           "ORDER BY borrowDate ASC")
+    List<Object[]> getBorrowingTrends(@Param("startDate") LocalDateTime startDate,
+                                     @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT " +
+           "CASE " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 7 THEN '1-7 days overdue' " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 14 THEN '8-14 days overdue' " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 30 THEN '15-30 days overdue' " +
+           "ELSE '30+ days overdue' END as overdueCategory, " +
+           "COUNT(br) " +
+           "FROM BorrowingRecord br WHERE br.status = 'ACTIVE' AND br.dueDate < CURRENT_DATE " +
+           "GROUP BY " +
+           "CASE " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 7 THEN '1-7 days overdue' " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 14 THEN '8-14 days overdue' " +
+           "WHEN DATEDIFF('DAY', br.dueDate, CURRENT_DATE) <= 30 THEN '15-30 days overdue' " +
+           "ELSE '30+ days overdue' END")
+    List<Object[]> getOverdueAnalysis();
+
+    @Query("SELECT AVG(DATEDIFF(br.returnDate, br.borrowDate)) FROM BorrowingRecord br WHERE br.returnDate IS NOT NULL")
+    Double getAverageBorrowingDuration();
+
+    @Query("SELECT HOUR(br.borrowDate) as hour, COUNT(br) FROM BorrowingRecord br " +
+           "GROUP BY HOUR(br.borrowDate) ORDER BY COUNT(br) DESC")
+    List<Object[]> getPeakBorrowingHours();
+
+    @Query("SELECT br.user, COUNT(br) as overdueCount FROM BorrowingRecord br " +
+           "WHERE br.status = 'ACTIVE' AND br.dueDate < CURRENT_DATE " +
+           "GROUP BY br.user ORDER BY overdueCount DESC")
+    List<Object[]> getUsersWithOverdueBooks();
 }

@@ -3,7 +3,6 @@ package com.inventory.service;
 import com.inventory.entity.BorrowingRecord;
 import com.inventory.entity.User;
 import com.inventory.entity.Book;
-import com.inventory.entity.AuditLog;
 import com.inventory.repository.BorrowingRepository;
 import com.inventory.repository.UserRepository;
 import com.inventory.repository.BookRepository;
@@ -26,9 +25,6 @@ public class BorrowingService {
 
     @Autowired
     private BookRepository bookRepository;
-
-    @Autowired
-    private AuditLogService auditLogService;
 
     private static final int DEFAULT_BORROWING_DAYS = 14; // 2 weeks
     private static final int MAX_BOOKS_PER_USER = 5;
@@ -68,10 +64,6 @@ public class BorrowingService {
         BorrowingRecord borrowingRecord = new BorrowingRecord(user, book, borrowDate, dueDate);
         BorrowingRecord savedRecord = borrowingRepository.save(borrowingRecord);
 
-        // Log the action
-        auditLogService.logAction(user, "BORROW",
-                "BorrowingRecord", savedRecord.getId());
-
         return savedRecord;
     }
 
@@ -92,10 +84,6 @@ public class BorrowingService {
         // Update borrowing record
         borrowingRecord.markAsReturned();
         BorrowingRecord savedRecord = borrowingRepository.save(borrowingRecord);
-
-        // Log the action
-        auditLogService.logAction(borrowingRecord.getUser(), "RETURN",
-                "BorrowingRecord", savedRecord.getId());
 
         return savedRecord;
     }
@@ -197,10 +185,6 @@ public class BorrowingService {
         LocalDateTime newDueDate = borrowingRecord.getDueDate().plusDays(additionalDays);
         borrowingRecord.setDueDate(newDueDate);
         borrowingRepository.save(borrowingRecord);
-
-        // Log the action
-        auditLogService.logAction(borrowingRecord.getUser(), "UPDATE",
-                "BorrowingRecord", borrowingRecord.getId());
     }
 
     public void markAsLost(Long borrowingId, Long userId) {
@@ -217,9 +201,6 @@ public class BorrowingService {
 
         borrowingRecord.setStatus(BorrowingRecord.BorrowingStatus.LOST);
         borrowingRepository.save(borrowingRecord);
-
-        // Log the action
-        auditLogService.logAction(user, "UPDATE", "BorrowingRecord", borrowingRecord.getId());
     }
 
     public void markAsDamaged(Long borrowingId, Long userId) {
@@ -236,8 +217,30 @@ public class BorrowingService {
 
         borrowingRecord.setStatus(BorrowingRecord.BorrowingStatus.DAMAGED);
         borrowingRepository.save(borrowingRecord);
+    }
 
-        // Log the action
-        auditLogService.logAction(user, "UPDATE", "BorrowingRecord", borrowingRecord.getId());
+    @Transactional(readOnly = true)
+    public List<Object[]> getBorrowingTrends(LocalDateTime startDate, LocalDateTime endDate) {
+        return borrowingRepository.getBorrowingTrends(startDate, endDate);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getOverdueAnalysis() {
+        return borrowingRepository.getOverdueAnalysis();
+    }
+
+    @Transactional(readOnly = true)
+    public Double getAverageBorrowingDuration() {
+        return borrowingRepository.getAverageBorrowingDuration();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getPeakBorrowingHours() {
+        return borrowingRepository.getPeakBorrowingHours();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getUsersWithOverdueBooks() {
+        return borrowingRepository.getUsersWithOverdueBooks();
     }
 }

@@ -23,13 +23,15 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
-
     @NotNull(message = "Reservation date is required")
     @Column(name = "reservation_date", nullable = false)
     private LocalDateTime reservationDate;
 
     @Column(name = "expiration_date")
     private LocalDateTime expirationDate;
+
+    @Column(name = "fulfilled_date")
+    private LocalDateTime fulfilledDate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -59,13 +61,13 @@ public class Reservation {
     // Constructors
     public Reservation() {}
 
-    public Reservation(User user, Book book, LocalDateTime reservationDate) {
+    public Reservation(User user, Book book, Integer priority, LocalDateTime reservationDate, LocalDateTime expirationDate) {
         this.user = user;
         this.book = book;
         this.reservationDate = reservationDate;
-        this.expirationDate = reservationDate.plusDays(7); // Default 7 days expiration
+        this.expirationDate = expirationDate;
         this.status = ReservationStatus.ACTIVE;
-        this.priority = 1;
+        this.priority = priority;
     }
 
     // Getters and Setters
@@ -165,6 +167,14 @@ public class Reservation {
 
     public boolean isCancelled() {
         return status == ReservationStatus.CANCELLED;
+    }
+
+    public LocalDateTime getFulfilledDate() {
+        return fulfilledDate;
+    }
+
+    public void setFulfilledDate(LocalDateTime fulfilledDate) {
+        this.fulfilledDate = fulfilledDate;
     }
 
     public void fulfill() {

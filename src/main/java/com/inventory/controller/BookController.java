@@ -2,205 +2,190 @@ package com.inventory.controller;
 
 import com.inventory.entity.Book;
 import com.inventory.service.BookService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Optional;
 
+@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/books")
-@CrossOrigin(origins = "*")
+@PreAuthorize("hasRole('ADMIN') or hasRole('STAFF')")
 public class BookController {
-    
+
     @Autowired
     private BookService bookService;
-    
+
     @GetMapping
     public ResponseEntity<List<Book>> getAllBooks() {
         List<Book> books = bookService.getAllBooks();
         return ResponseEntity.ok(books);
     }
-    
-    // Support trailing slash variant
-    @GetMapping("/")
-    public ResponseEntity<List<Book>> getAllBooksSlash() {
-        List<Book> books = bookService.getAllBooks();
-        return ResponseEntity.ok(books);
-    }
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<Book> getBookById(@PathVariable Long id) {
-        Optional<Book> book = bookService.getBookById(id);
-        return book.map(ResponseEntity::ok)
-                  .orElse(ResponseEntity.notFound().build());
+        Book book = bookService.getBookById(id)
+                .orElseThrow(() -> new RuntimeException("Book not found with id: " + id));
+        return ResponseEntity.ok(book);
     }
-    
-    @GetMapping("/isbn/{isbn}")
-    public ResponseEntity<Book> getBookByIsbn(@PathVariable String isbn) {
-        Optional<Book> book = bookService.getBookByIsbn(isbn);
-        return book.map(ResponseEntity::ok)
-                  .orElse(ResponseEntity.notFound().build());
-    }
-    
-    @PostMapping
-    public ResponseEntity<Book> createBook(@Valid @RequestBody Book book) {
-        try {
-            Book savedBook = bookService.saveBook(book);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
-    }
-    
-    // Support trailing slash variant for create
-    @PostMapping("/")
-    public ResponseEntity<Book> createBookSlash(@Valid @RequestBody Book book) {
-        try {
-            Book savedBook = bookService.saveBook(book);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
-    }
-    
-    @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable Long id, @Valid @RequestBody Book bookDetails) {
-        Book updatedBook = bookService.updateBook(id, bookDetails);
-        if (updatedBook != null) {
-            return ResponseEntity.ok(updatedBook);
-        }
-        return ResponseEntity.notFound().build();
-    }
-    
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
-        boolean deleted = bookService.deleteBook(id);
-        if (deleted) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
-    }
-    
+
     @GetMapping("/search")
     public ResponseEntity<List<Book>> searchBooks(@RequestParam String keyword) {
         List<Book> books = bookService.searchBooks(keyword);
         return ResponseEntity.ok(books);
     }
-    
-    @GetMapping("/author/{author}")
-    public ResponseEntity<List<Book>> getBooksByAuthor(@PathVariable String author) {
-        List<Book> books = bookService.getBooksByAuthor(author);
+
+    @GetMapping("/advanced-search")
+    public ResponseEntity<List<Book>> searchBooksAdvanced(
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String author,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String publisher,
+            @RequestParam(required = false) String isbn,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Boolean inStock) {
+        List<Book> books = bookService.searchBooksAdvanced(title, author, genre, publisher, isbn, year, inStock);
         return ResponseEntity.ok(books);
     }
-    
-    @GetMapping("/title/{title}")
-    public ResponseEntity<List<Book>> getBooksByTitle(@PathVariable String title) {
-        List<Book> books = bookService.getBooksByTitle(title);
+
+    @PostMapping
+    public ResponseEntity<Book> createBook(@Valid @RequestBody Book book) {
+        Book createdBook = bookService.createBook(book);
+        return ResponseEntity.ok(createdBook);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Book> updateBook(@PathVariable Long id, @Valid @RequestBody Book book) {
+        Book updatedBook = bookService.updateBook(id, book);
+        return ResponseEntity.ok(updatedBook);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteBook(@PathVariable Long id) {
+        bookService.deleteBook(id);
+        return ResponseEntity.ok("Book deleted successfully");
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<BookStats> getBookStats() {
+        long totalBooks = bookService.getTotalBookCount();
+        long availableBooks = bookService.getAvailableBookCount();
+        long lowStockBooks = bookService.getLowStockBookCount(2);
+        long outOfStockBooks = bookService.getOutOfStockBookCount();
+
+        BookStats stats = new BookStats(totalBooks, availableBooks, lowStockBooks, outOfStockBooks);
+        return ResponseEntity.ok(stats);
+    }
+
+    @GetMapping("/available")
+    public ResponseEntity<List<Book>> getAvailableBooks() {
+        List<Book> books = bookService.getAvailableBooks();
         return ResponseEntity.ok(books);
     }
-    
-    @GetMapping("/genre/{genre}")
+
+    @GetMapping("/out-of-stock")
+    public ResponseEntity<List<Book>> getOutOfStockBooks() {
+        List<Book> books = bookService.getOutOfStockBooks();
+        return ResponseEntity.ok(books);
+    }
+
+    @GetMapping("/needing-restock")
+    public ResponseEntity<List<Book>> getBooksNeedingRestock(@RequestParam(defaultValue = "0") int threshold) {
+        List<Book> books = bookService.getBooksNeedingRestock(threshold);
+        return ResponseEntity.ok(books);
+    }
+
+    @GetMapping("/by-genre/{genre}")
     public ResponseEntity<List<Book>> getBooksByGenre(@PathVariable String genre) {
         List<Book> books = bookService.getBooksByGenre(genre);
         return ResponseEntity.ok(books);
     }
-    
-    @GetMapping("/publisher/{publisher}")
-    public ResponseEntity<List<Book>> getBooksByPublisher(@PathVariable String publisher) {
-        List<Book> books = bookService.getBooksByPublisher(publisher);
-        return ResponseEntity.ok(books);
-    }
-    
-    @GetMapping("/year/{year}")
-    public ResponseEntity<List<Book>> getBooksByPublicationYear(@PathVariable int year) {
-        List<Book> books = bookService.getBooksByPublicationYear(year);
-        return ResponseEntity.ok(books);
-    }
-    
-    @GetMapping("/in-stock")
-    public ResponseEntity<List<Book>> getBooksInStock() {
-        List<Book> books = bookService.getBooksInStock();
-        return ResponseEntity.ok(books);
-    }
-    
-    @GetMapping("/out-of-stock")
-    public ResponseEntity<List<Book>> getBooksOutOfStock() {
-        List<Book> books = bookService.getBooksOutOfStock();
-        return ResponseEntity.ok(books);
-    }
-    
-    @GetMapping("/low-stock")
-    public ResponseEntity<List<Book>> getBooksWithLowStock(@RequestParam(defaultValue = "5") Integer threshold) {
-        List<Book> books = bookService.getBooksWithLowStock(threshold);
+
+    @GetMapping("/by-author/{author}")
+    public ResponseEntity<List<Book>> getBooksByAuthor(@PathVariable String author) {
+        List<Book> books = bookService.getBooksByAuthor(author);
         return ResponseEntity.ok(books);
     }
 
-    @GetMapping(value = "/export", produces = "text/csv")
-    public ResponseEntity<String> exportBooksCsv() {
-        List<Book> books = bookService.getAllBooks();
-        StringBuilder sb = new StringBuilder();
-        // Header
-        sb.append("id,title,author,isbn,publisher,publicationYear,genre,quantity,price,description\n");
-        // Rows
-        for (Book b : books) {
-            sb.append(safe(b.getId()))
-              .append(',').append(csvEscape(b.getTitle()))
-              .append(',').append(csvEscape(b.getAuthor()))
-              .append(',').append(csvEscape(b.getIsbn()))
-              .append(',').append(csvEscape(b.getPublisher()))
-              .append(',').append(safe(b.getPublicationYear()))
-              .append(',').append(csvEscape(b.getGenre()))
-              .append(',').append(safe(b.getQuantity()))
-              .append(',').append(safe(b.getPrice()))
-              .append(',').append(csvEscape(b.getDescription()))
-              .append('\n');
-        }
-        return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=books.csv")
-                .body(sb.toString());
+    @GetMapping("/isbn/{isbn}")
+    public ResponseEntity<Book> getBookByIsbn(@PathVariable String isbn) {
+        Book book = bookService.getBookByIsbn(isbn);
+        return ResponseEntity.ok(book);
     }
 
-    private static String csvEscape(String v) {
-        if (v == null) return "";
-        String escaped = v.replace("\"", "\"\"");
-        if (escaped.contains(",") || escaped.contains("\n") || escaped.contains("\r") || escaped.contains("\"")) {
-            return '"' + escaped + '"';
-        }
-        return escaped;
-    }
-
-    private static String safe(Object v) {
-        return v == null ? "" : String.valueOf(v);
-    }
-    
-    @PutMapping("/{id}/quantity")
-    public ResponseEntity<Book> updateBookQuantity(@PathVariable Long id, @RequestParam Integer quantity) {
-        Book updatedBook = bookService.updateBookQuantity(id, quantity);
-        if (updatedBook != null) {
-            return ResponseEntity.ok(updatedBook);
-        }
-        return ResponseEntity.notFound().build();
-    }
-    
-    @PutMapping("/{id}/add-stock")
+    @PostMapping("/{id}/stock/add")
     public ResponseEntity<Book> addStock(@PathVariable Long id, @RequestParam Integer quantity) {
         Book updatedBook = bookService.addStock(id, quantity);
-        if (updatedBook != null) {
-            return ResponseEntity.ok(updatedBook);
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(updatedBook);
     }
-    
-    @PutMapping("/{id}/remove-stock")
+
+    @PostMapping("/{id}/stock/remove")
     public ResponseEntity<Book> removeStock(@PathVariable Long id, @RequestParam Integer quantity) {
         Book updatedBook = bookService.removeStock(id, quantity);
-        if (updatedBook != null) {
-            return ResponseEntity.ok(updatedBook);
+        return ResponseEntity.ok(updatedBook);
+    }
+
+    @GetMapping("/reports/genre")
+    public ResponseEntity<List<Object[]>> getBooksByGenre() {
+        List<Object[]> genreDistribution = bookService.getBooksByGenre();
+        return ResponseEntity.ok(genreDistribution);
+    }
+
+    @GetMapping("/reports/publication-year")
+    public ResponseEntity<List<Object[]>> getBooksByPublicationYear() {
+        List<Object[]> publicationYearDistribution = bookService.getBooksByPublicationYear();
+        return ResponseEntity.ok(publicationYearDistribution);
+    }
+
+    @GetMapping("/reports/stock-status")
+    public ResponseEntity<List<Object[]>> getBooksByStockStatus() {
+        List<Object[]> stockStatusDistribution = bookService.getBooksByStockStatus();
+        return ResponseEntity.ok(stockStatusDistribution);
+    }
+
+    @GetMapping("/reports/high-demand")
+    public ResponseEntity<List<Object[]>> getHighDemandBooks() {
+        List<Object[]> highDemandBooks = bookService.getHighDemandBooks();
+        return ResponseEntity.ok(highDemandBooks);
+    }
+
+    @GetMapping("/reports/low-circulation")
+    public ResponseEntity<List<Object[]>> getLowCirculationBooks() {
+        List<Object[]> lowCirculationBooks = bookService.getLowCirculationBooks();
+        return ResponseEntity.ok(lowCirculationBooks);
+    }
+
+    @GetMapping("/reports/genre-performance")
+    public ResponseEntity<List<Object[]>> getGenrePerformance() {
+        List<Object[]> genrePerformance = bookService.getGenrePerformance();
+        return ResponseEntity.ok(genrePerformance);
+    }
+
+    @GetMapping("/reports/stock-levels")
+    public ResponseEntity<List<Object[]>> getStockLevelDistribution() {
+        List<Object[]> stockLevelDistribution = bookService.getStockLevelDistribution();
+        return ResponseEntity.ok(stockLevelDistribution);
+    }
+
+    // Response DTO
+    public static class BookStats {
+        private long totalBooks;
+        private long availableBooks;
+        private long lowStockBooks;
+        private long outOfStockBooks;
+
+        public BookStats(long totalBooks, long availableBooks, long lowStockBooks, long outOfStockBooks) {
+            this.totalBooks = totalBooks;
+            this.availableBooks = availableBooks;
+            this.lowStockBooks = lowStockBooks;
+            this.outOfStockBooks = outOfStockBooks;
         }
-        return ResponseEntity.notFound().build();
+
+        public long getTotalBooks() { return totalBooks; }
+        public long getAvailableBooks() { return availableBooks; }
+        public long getLowStockBooks() { return lowStockBooks; }
+        public long getOutOfStockBooks() { return outOfStockBooks; }
     }
 }

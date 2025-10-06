@@ -68,13 +68,6 @@ public class ReservationService {
         Reservation reservation = new Reservation(user, book, priority, reservationDate, expirationDate);
         Reservation savedReservation = reservationRepository.save(reservation);
 
-        // Log the action
-        try {
-            // We need to inject AuditLogService - for now just save the reservation
-        } catch (Exception e) {
-            // Handle audit logging later
-        }
-
         return savedReservation;
     }
 
@@ -284,5 +277,25 @@ public class ReservationService {
         Reservation savedReservation = reservationRepository.save(reservation);
 
         return savedReservation;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getReservationTrends(LocalDateTime startDate, LocalDateTime endDate) {
+        return reservationRepository.getReservationTrends(startDate, endDate);
+    }
+
+    @Transactional(readOnly = true)
+    public Double getFulfillmentRate() {
+        return reservationRepository.getFulfillmentRate();
+    }
+
+    @Transactional(readOnly = true)
+    public Double getAverageWaitingTime() {
+        return reservationRepository.getAverageWaitingTime();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getExpiryAnalysis() {
+        return reservationRepository.getExpiryAnalysis();
     }
 }

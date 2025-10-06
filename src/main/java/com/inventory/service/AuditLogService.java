@@ -67,4 +67,19 @@ public class AuditLogService {
     public List<AuditLog> searchAuditLogs(String keyword) {
         return auditLogRepository.searchAuditLogs(keyword);
     }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getActivityTrends(LocalDateTime startDate, LocalDateTime endDate) {
+        return auditLogRepository.getActivityTrends(startDate, endDate);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getMostActiveUsers(LocalDateTime startDate, LocalDateTime endDate) {
+        return auditLogRepository.getMostActiveUsers(startDate, endDate);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> getActionDistribution(String action) {
+        return auditLogRepository.getActionDistribution(action);
+    }
 }

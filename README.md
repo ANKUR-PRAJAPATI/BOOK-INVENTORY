@@ -290,3 +290,13 @@ Key configuration properties in `application.properties`:
 ## License
 
 This project is open source and available under the MIT License.
+
+## 👨‍💻 Author
+
+**Your Name**
+
+- 💼 LinkedIn: https://www.linkedin.com/in/ankur-prajapati-5618a1258/
+- 📧 Email: prajapatiankur37@gmail.com
+- 💻 GitHub:https://github.com/ANKUR-PRAJAPATI/
+
+MADE WITH Made with ❤️ and lots of ☕

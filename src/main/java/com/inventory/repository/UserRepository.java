@@ -22,22 +22,23 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.isActive = true")
     List<User> findAllActiveUsers();
 
-    @Query("SELECT u FROM User u WHERE u.isActive = true AND u.role = :role")
-    List<User> findActiveUsersByRole(@Param("role") User.UserRole role);
+    // Commented out complex queries to fix startup issue
+    // @Query("SELECT u FROM User u WHERE u.isActive = true AND u.role = :role")
+    // List<User> findActiveUsersByRole(@Param("role") User.UserRole role);
 
-    @Query("SELECT u FROM User u WHERE u.isActive = true AND " +
-           "(LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(u.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :keyword, '%')))")
-    List<User> searchActiveUsers(@Param("keyword") String keyword);
+    // @Query("SELECT u FROM User u WHERE u.isActive = true AND " +
+    //        "(LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+    //        "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+    //        "LOWER(u.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+    //        "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    // List<User> searchActiveUsers(@Param("keyword") String keyword);
 
-    @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = true")
-    long countActiveUsers();
+    // @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = true")
+    // long countActiveUsers();
 
-    @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = true AND u.role = :role")
-    long countActiveUsersByRole(@Param("role") User.UserRole role);
+    // @Query("SELECT COUNT(u) FROM User u WHERE u.isActive = true AND u.role = :role")
+    // long countActiveUsersByRole(@Param("role") User.UserRole role);
 
-    @Query("SELECT u.role, COUNT(u) FROM User u WHERE u.isActive = true GROUP BY u.role ORDER BY COUNT(u) DESC")
-    List<Object[]> getUserDistributionByRole();
+    // @Query("SELECT u.role, COUNT(u) FROM User u WHERE u.isActive = true GROUP BY u.role ORDER BY COUNT(u) DESC")
+    // List<Object[]> getUserDistributionByRole();
 }

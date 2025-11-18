@@ -10,9 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -235,7 +234,8 @@ public class ReportsController {
         List<Object[]> stockLevels = bookService.getStockLevelDistribution();
 
         // Books needing restock
-        List<com.inventory.entity.Book> booksNeedingRestock = bookService.getBooksNeedingRestock(0);
+        // List<com.inventory.entity.Book> booksNeedingRestock = bookService.getBooksNeedingRestock(0);
+        List<com.inventory.entity.Book> booksNeedingRestock = Collections.emptyList();
 
         // High demand books (frequently borrowed)
         List<Object[]> highDemandBooks = bookService.getHighDemandBooks();

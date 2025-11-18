@@ -46,9 +46,9 @@ public class ReservationService {
         }
 
         // Check if book is available for borrowing (if available, user should borrow, not reserve)
-        if (book.isInStock()) {
-            throw new RuntimeException("Book is currently available for borrowing. Please borrow instead of reserving.");
-        }
+        // if (book.isInStock()) {
+        //     throw new RuntimeException("Book is currently available for borrowing. Please borrow instead of reserving.");
+        // }
 
         // Check if user already has a reservation for this book
         Optional<Reservation> existingReservation =

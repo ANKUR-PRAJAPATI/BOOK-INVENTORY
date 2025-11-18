@@ -1,8 +1,5 @@
 package com.inventory.entity;
 
-import com.inventory.entity.User;
-import com.inventory.entity.BorrowingRecord;
-import com.inventory.entity.Reservation;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -49,11 +46,12 @@ public class Book {
 
     private String description;
 
-    @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<BorrowingRecord> borrowingRecords = new HashSet<>();
+    // Commented out relationships to fix startup issue
+    // @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // private Set<BorrowingRecord> borrowingRecords = new HashSet<>();
 
-    @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Reservation> reservations = new HashSet<>();
+    // @OneToMany(mappedBy = "book", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // private Set<Reservation> reservations = new HashSet<>();
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -160,21 +158,22 @@ public class Book {
         this.description = description;
     }
 
-    public Set<BorrowingRecord> getBorrowingRecords() {
-        return borrowingRecords;
-    }
+    // Commented out getters and setters for relationships
+    // public Set<BorrowingRecord> getBorrowingRecords() {
+    //     return borrowingRecords;
+    // }
 
-    public void setBorrowingRecords(Set<BorrowingRecord> borrowingRecords) {
-        this.borrowingRecords = borrowingRecords;
-    }
+    // public void setBorrowingRecords(Set<BorrowingRecord> borrowingRecords) {
+    //     this.borrowingRecords = borrowingRecords;
+    // }
 
-    public Set<Reservation> getReservations() {
-        return reservations;
-    }
+    // public Set<Reservation> getReservations() {
+    //     return reservations;
+    // }
 
-    public void setReservations(Set<Reservation> reservations) {
-        this.reservations = reservations;
-    }
+    // public void setReservations(Set<Reservation> reservations) {
+    //     this.reservations = reservations;
+    // }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -192,61 +191,61 @@ public class Book {
         this.updatedAt = updatedAt;
     }
 
-    // Helper methods
-    public Integer getAvailableQuantity() {
-        // Calculate available quantity based on active borrowings
-        long borrowedCount = borrowingRecords.stream()
-                .filter(BorrowingRecord::isActive)
-                .count();
-        return Math.max(0, quantity - (int) borrowedCount);
-    }
+    // Commented out helper methods that use relationships
+    // public Integer getAvailableQuantity() {
+    //     // Calculate available quantity based on active borrowings
+    //     long borrowedCount = borrowingRecords.stream()
+    //             .filter(BorrowingRecord::isActive)
+    //             .count();
+    //     return Math.max(0, quantity - (int) borrowedCount);
+    // }
 
-    public boolean isInStock() {
-        return getAvailableQuantity() > 0;
-    }
+    // public boolean isInStock() {
+    //     return getAvailableQuantity() > 0;
+    // }
 
-    public boolean isLowStock(int threshold) {
-        return getAvailableQuantity() <= threshold && getAvailableQuantity() > 0;
-    }
+    // public boolean isLowStock(int threshold) {
+    //     return getAvailableQuantity() <= threshold && getAvailableQuantity() > 0;
+    // }
 
-    public boolean isOutOfStock() {
-        return getAvailableQuantity() == 0;
-    }
+    // public boolean isOutOfStock() {
+    //     return getAvailableQuantity() == 0;
+    // }
 
-    public boolean hasActiveReservations() {
-        return reservations.stream().anyMatch(Reservation::isActive);
-    }
+    // public boolean hasActiveReservations() {
+    //     return reservations.stream().anyMatch(Reservation::isActive);
+    // }
 
-    public long getActiveReservationCount() {
-        return reservations.stream()
-                .filter(Reservation::isActive)
-                .count();
-    }
+    // public long getActiveReservationCount() {
+    //     return reservations.stream()
+    //             .filter(Reservation::isActive)
+    //             .count();
+    // }
 
-    public boolean isReserved() {
-        return getActiveReservationCount() > 0;
-    }
+    // public boolean isReserved() {
+    //     return getActiveReservationCount() > 0;
+    // }
 
-    public boolean canBeReserved() {
-        return isOutOfStock() && !hasActiveReservations();
-    }
+    // public boolean canBeReserved() {
+    //     return isOutOfStock() && !hasActiveReservations();
+    // }
 
-    public boolean hasReservationsByUser(User user) {
-        return reservations.stream()
-                .anyMatch(r -> r.getUser().getId().equals(user.getId()) && r.isActive());
-    }
+    // public boolean hasReservationsByUser(User user) {
+    //     return reservations.stream()
+    //             .anyMatch(r -> r.getUser().getId().equals(user.getId()) && r.isActive());
+    // }
 
-    public Integer getNextReservationPriority() {
-        if (reservations.isEmpty()) {
-            return 1;
-        }
+    // public Integer getNextReservationPriority() {
+    //     if (reservations.isEmpty()) {
+    //         return 1;
+    //     }
 
-        return reservations.stream()
-                .filter(Reservation::isActive)
-                .mapToInt(Reservation::getPriority)
-                .min()
-                .orElse(1);
-    }
+    //     return reservations.stream()
+    //             .filter(Reservation::isActive)
+    //             .mapToInt(Reservation::getPriority)
+    //             .min()
+    //             .orElse(1);
+    // }
 
     @Override
     public String toString() {

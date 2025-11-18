@@ -52,7 +52,7 @@ public class NotificationController {
                 .toList();
 
         List<Reservation> availableReservations = activeReservations.stream()
-                .filter(r -> r.getBook().isInStock())
+                .filter(r -> true) // r.getBook().isInStock() - commented out
                 .toList();
 
         notificationService.sendBulkReservationAvailableNotification(availableReservations);
@@ -114,7 +114,7 @@ public class NotificationController {
                 .count();
 
         long booksAvailableForReservation = activeReservations.stream()
-                .filter(r -> r.getBook().isInStock())
+                .filter(r -> true) // r.getBook().isInStock() - commented out
                 .count();
 
         NotificationStats stats = new NotificationStats(

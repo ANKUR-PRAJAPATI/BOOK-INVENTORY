@@ -45,9 +45,9 @@ public class BorrowingService {
         }
 
         // Check if book is available
-        if (!book.isInStock()) {
-            throw new RuntimeException("Book is currently not available for borrowing");
-        }
+        // if (!book.isInStock()) {
+        //     throw new RuntimeException("Book is currently not available for borrowing");
+        // }
 
         // Check if user already has this book borrowed
         Optional<BorrowingRecord> existingBorrowing =

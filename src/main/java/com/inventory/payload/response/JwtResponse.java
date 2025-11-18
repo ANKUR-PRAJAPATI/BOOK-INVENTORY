@@ -1,7 +1,5 @@
 package com.inventory.payload.response;
 
-import com.inventory.entity.User;
-import java.util.List;
 
 public class JwtResponse {
     private String accessToken;
